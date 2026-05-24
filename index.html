@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Adnan Future Build | Modern E-Commerce</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase V8 -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <!-- PDF Generator Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        /* CSS Variables - Futuristic Light Theme (2026-2028 Standard) */
+        :root {
+            --primary: #4f46e5; /* Modern Indigo */
+            --secondary: #ec4899; /* Vibrant Pink */
+            --accent: #06b6d4; /* Cyan */
+            --surface: rgba(255, 255, 255, 0.65);
+            --bg-color-1: #f3e8ff;
+            --bg-color-2: #e0e7ff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --radius-lg: 32px;
+            --radius-md: 20px;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            --hover-shadow: 0 20px 50px rgba(79, 70, 229, 0.15);
+            --border-color: rgba(255, 255, 255, 0.5);
+            --input-bg: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Futuristic Dark Theme overrides */
+        body.dark-mode {
+            --primary: #818cf8;
+            --secondary: #f472b6;
+            --accent: #22d3ee;
+            --surface: rgba(15, 23, 42, 0.7);
+            --bg-color-1: #0f172a;
+            --bg-color-2: #1e1b4b;
+            --text: #f8fafc;
+            --text-light: #94a3b8;
+            --shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            --hover-shadow: 0 20px 50px rgba(129, 140, 248, 0.25);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --input-bg: rgba(30, 41, 59, 0.8);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; }
+        
+        /* Animated Mesh Gradient Background */
+        body { 
+            background: linear-gradient(135deg, var(--bg-color-1), var(--bg-color-2), var(--bg-color-1));
+            background-size: 200% 200%;
+            animation: gradientMove 15s ease infinite;
+            color: var(--text); 
+            padding-bottom: 90px; 
+            scroll-behavior: smooth; 
+            transition: color 0.4s ease;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Network Status Banner */
+        #network-status {
+            position: fixed; top: 0; left: 0; width: 100%; text-align: center; padding: 12px; z-index: 10001;
+            color: #fff; font-weight: 600; font-size: 14px; box-shadow: var(--shadow);
+            transform: translateY(-100%); transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        #network-status.show { transform: translateY(0); }
+        #network-status.offline { background: #ef4444; }
+        #network-status.online { background: #10b981; }
+
+        /* Advanced Glassmorphism */
+        .glass {
+            background: var(--surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Top Navigation */
+        .navbar {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 5%; border-radius: 0 0 30px 30px;
+        }
+        .logo { font-weight: 800; font-size: 26px; color: var(--text); letter-spacing: -0.5px; }
+        .logo span { background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; color: transparent; }
+        
+        .nav-links { display: flex; gap: 25px; align-items: center; }
+        .nav-links a { position: relative; text-decoration: none; color: var(--text); font-weight: 500; font-size: 16px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 6px; }
+        
+        /* Modern Hover Interactions for Navigation */
+        .nav-links a i { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+        .nav-links a:hover i, .nav-links a.active i { transform: scale(1.2) translateY(-2px); color: var(--secondary); }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 3px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border-radius: 10px; transition: width 0.3s ease;
+        }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+        .menu-btn { display: none; font-size: 24px; cursor: pointer; color: var(--text); transition: 0.3s; }
+        .theme-toggle { font-size: 22px; cursor: pointer; color: var(--text); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); margin-left: 10px; }
+        .theme-toggle:hover { transform: rotate(45deg) scale(1.1); color: var(--primary); }
+        .nav-actions { display: flex; gap: 15px; align-items: center; }
+
+        /* Pages SPA setup */
+        .page-section { display: none; padding: 120px 5% 40px; }
+        .page-section.active { display: block; animation: sectionFade 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        @keyframes sectionFade { from { opacity: 0; transform: translateY(20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        /* Search & Filter */
+        .search-container { display: flex; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; }
+        .search-container input, .search-container select {
+            flex: 1; padding: 16px 20px; font-size: 15px; border-radius: var(--radius-md); border: 1px solid var(--border-color); outline: none; background: var(--input-bg); color: var(--text); box-shadow: var(--shadow); transition: all 0.3s ease;
+        }
+        .search-container input:focus, .search-container select:focus { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--hover-shadow); }
+
+        /* Banner Slider */
+        .banner-slider { width: 100%; height: 280px; border-radius: var(--radius-lg); overflow: hidden; position: relative; margin-bottom: 40px; box-shadow: var(--shadow); }
+        .banner-slide { width: 100%; height: 100%; position: absolute; opacity: 0; transition: opacity 0.8s ease-in-out, transform 4s linear; background-size: cover; background-position: center; transform: scale(1.05); }
+        .banner-slide.active { opacity: 1; transform: scale(1); }
+
+        /* Product Grid & Cards (Modern Staggered Loading) */
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 25px; }
+        .product-card { padding: 18px; text-align: center; position: relative; cursor: pointer; }
+        
+        /* 3D Hover Effect for Kids & Youth */
+        .product-card:hover { transform: translateY(-10px) scale(1.02); box-shadow: var(--hover-shadow); border-color: var(--primary); }
+        .product-card img { width: 100%; height: 200px; object-fit: cover; border-radius: calc(var(--radius-md) - 5px); margin-bottom: 15px; transition: transform 0.5s ease; }
+        .product-card:hover img { transform: scale(1.05); }
+        
+        .discount-badge { position: absolute; top: 25px; right: 25px; background: linear-gradient(135deg, #ff0844, #ffb199); color: white; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; box-shadow: 0 5px 15px rgba(255,8,68,0.3); z-index: 10; animation: pulseBadge 2s infinite; }
+        @keyframes pulseBadge { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        .product-title { font-size: 18px; font-weight: 700; margin-bottom: 5px; color: var(--text); }
+        .product-desc { font-size: 13px; color: var(--text-light); height: 38px; overflow: hidden; margin-bottom: 10px; }
+        
+        .price-box { margin: 10px 0 15px; display: flex; justify-content: center; align-items: center; gap: 10px; }
+        .old-price { text-decoration: line-through; color: var(--text-light); font-size: 14px; }
+        .new-price { color: var(--primary); font-size: 22px; font-weight: 800; }
+
+        /* Sleek Buttons */
+        .btn { position: relative; overflow: hidden; padding: 12px 24px; border-radius: 50px; border: none; cursor: pointer; font-weight: 600; font-size: 15px; transition: all 0.3s ease; width: 100%; margin-bottom: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; z-index: 1; }
+        .btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: rgba(255,255,255,0.2); transition: all 0.4s ease; z-index: -1; transform: skewX(-20deg); }
+        .btn:hover::before { left: 100%; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+        .btn:active { transform: translateY(1px); }
+
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+        .btn-whatsapp { background: linear-gradient(135deg, #128C7E, #25D366); color: white; }
+
+        /* Modals */
+        .modal-overlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(8px); opacity: 0; transition: opacity 0.3s ease; }
+        .modal-overlay.show { display: flex; opacity: 1; }
+        .modal { width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto; padding: 30px; position: relative; transform: scale(0.8) translateY(20px); transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .modal-overlay.show .modal { transform: scale(1) translateY(0); }
+        
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 28px; cursor: pointer; color: var(--text); transition: 0.3s; }
+        .close-modal:hover { color: #ef4444; transform: rotate(90deg); }
+        
+        .form-group { margin-bottom: 18px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 14px; color: var(--text); }
+        .form-group input, .form-group textarea { width: 100%; padding: 14px; border-radius: var(--radius-md); border: 2px solid transparent; background: var(--input-bg); color: var(--text); font-size: 15px; outline: none; transition: all 0.3s; box-shadow: inset 0 2px 5px rgba(0,0,0,0.02); }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); background: transparent; }
+        
+        .bank-info { background: linear-gradient(135deg, rgba(79,70,229,0.1), rgba(236,72,153,0.1)); padding: 18px; border-radius: var(--radius-md); margin-bottom: 20px; font-size: 15px; border: 1px dashed var(--primary); color: var(--text); display: flex; align-items: center; gap: 10px; }
+
+        /* Floating Buttons */
+        .floating-btns { position: fixed; bottom: 100px; right: 25px; display: flex; flex-direction: column; gap: 15px; z-index: 1000; }
+        .float-btn { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 26px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); cursor: pointer; text-decoration: none; transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .float-btn:hover { transform: scale(1.15) translateY(-5px); }
+        .fb-wa { background: linear-gradient(135deg, #128C7E, #25D366); animation: pulseFloat 2s infinite; }
+        .fb-help { background: linear-gradient(135deg, var(--primary), var(--accent)); }
+        
+        @keyframes pulseFloat { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.5); } 70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); } 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); } }
+
+        /* Mobile Bottom Nav */
+        .bottom-nav { display: none; position: fixed; bottom: 0; width: 100%; height: 75px; z-index: 1000; border-radius: 30px 30px 0 0; justify-content: space-around; align-items: center; padding: 0 10px; }
+        .bottom-nav a { color: var(--text-light); text-decoration: none; display: flex; flex-direction: column; align-items: center; font-size: 12px; font-weight: 500; gap: 6px; transition: 0.3s; position: relative; }
+        .bottom-nav a.active { color: var(--primary); transform: translateY(-5px); }
+        .bottom-nav i { font-size: 24px; transition: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .bottom-nav a:hover i, .bottom-nav a.active i { transform: scale(1.2); color: var(--secondary); }
+
+        /* Order Tracking */
+        .timeline { margin-top: 25px; text-align: left; }
+        .timeline-item { padding: 25px; border-left: 4px solid var(--primary); margin-left: 15px; position: relative; background: var(--input-bg); border-radius: 15px; color: var(--text); box-shadow: var(--shadow); transition: 0.3s; }
+        .timeline-item:hover { transform: translateX(5px); }
+        .timeline-item::before { content: ''; position: absolute; left: -14px; top: 25px; width: 24px; height: 24px; background: var(--input-bg); border: 4px solid var(--primary); border-radius: 50%; box-shadow: 0 0 10px var(--primary); }
+
+        /* Toast */
+        #toast { position: fixed; top: 80px; right: 25px; background: var(--text); color: var(--bg-color-1); font-weight: 500; padding: 16px 30px; border-radius: 50px; z-index: 9999; transform: translateX(150%); transition: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow); }
+        #toast.show { transform: translateX(0); }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; flex-direction: column; position: absolute; top: 70px; left: 0; width: 100%; background: var(--surface); padding: 25px; backdrop-filter: blur(25px); border-radius: 0 0 25px 25px; box-shadow: var(--shadow); }
+            .nav-links.active { display: flex; animation: dropDown 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+            @keyframes dropDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+            .menu-btn { display: block; }
+            .bottom-nav { display: flex; }
+            .floating-btns { bottom: 95px; }
+            .page-section { padding-top: 100px; }
+        }
+
+        /* Staggered load animation class */
+        @keyframes slideUpFade {
+            0% { opacity: 0; transform: translateY(40px) scale(0.9); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Network Status Overlay -->
+    <div id="network-status"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar glass">
+        <div class="logo">Adnan <span>Future Build</span></div>
+        <div class="nav-links" id="navLinks">
+            <a onclick="navigate('home')" class="active"><i class="fa fa-home"></i> Home</a>
+            <a onclick="navigate('discount')"><i class="fa fa-tags"></i> Offers</a>
+            <a onclick="navigate('tracking')"><i class="fa fa-compass"></i> Track Order</a>
+            <a onclick="navigate('services')"><i class="fa fa-bolt"></i> Services</a>
+            <a onclick="navigate('about')"><i class="fa fa-cube"></i> About Us</a>
+            <a onclick="navigate('contact')"><i class="fa fa-paper-plane"></i> Contact</a>
+        </div>
+        <div class="nav-actions">
+            <!-- Theme Toggle -->
+            <i class="fa fa-moon theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Switch Theme"></i>
+            <div class="menu-btn" onclick="document.getElementById('navLinks').classList.toggle('active')">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Section -->
+    <section id="home" class="page-section active">
+        <div class="banner-slider" id="bannerSlider">
+            <div class="banner-slide active" style="background-image: url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1200&q=80');"></div>
+        </div>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search futuristic products..." onkeyup="filterProducts()">
+            <select id="categoryFilter" onchange="filterProducts()">
+                <option value="All">All Categories</option>
+            </select>
+        </div>
+        <div class="product-grid" id="productGrid">
+            <!-- Products load here smoothly -->
+            <p style="font-weight: 500; font-size: 18px;"><i class="fa fa-spinner fa-spin"></i> Loading modern products...</p>
+        </div>
+    </section>
+
+    <!-- Discount Section -->
+    <section id="discount" class="page-section">
+        <h2 style="margin-bottom: 30px; text-align: center; font-size: 32px; font-weight: 800;">🔥 Epic Deals</h2>
+        <div class="product-grid" id="discountGrid"></div>
+    </section>
+
+    <!-- Tracking Section -->
+    <section id="tracking" class="page-section">
+        <div class="glass" style="padding: 40px 30px; text-align: center; max-width: 600px; margin: auto;">
+            <i class="fa fa-satellite-dish fa-4x" style="color:var(--primary); margin-bottom: 15px;"></i>
+            <h2 style="font-weight: 800; margin-bottom: 10px;">Track Your Shipment</h2>
+            <p style="margin-bottom: 25px; color: var(--text-light); font-size: 15px;">Enter your Order ID to view status & download invoice PDF</p>
+            <div class="form-group">
+                <input type="text" id="trackId" placeholder="e.g. ORD-16849201" style="text-align: center; font-weight: 600; font-size: 18px; letter-spacing: 1px;">
+            </div>
+            <button class="btn btn-primary" onclick="trackOrder()"><i class="fa fa-search-location"></i> Track & Auto-Download PDF</button>
+            <div id="trackingResult" class="timeline" style="display:none;"></div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="page-section">
+        <div class="product-grid">
+            <div class="glass product-card">
+                <i class="fa fa-rocket fa-4x" style="color:var(--primary); margin-bottom:20px; background: -webkit-linear-gradient(45deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                <h3 style="font-weight: 700; margin-bottom: 10px;">Hyper-Fast Delivery</h3>
+                <p style="color: var(--text-light); font-size: 14px;">Next-gen logistics ensuring delivery across the country in record time.</p>
+            </div>
+            <div class="glass product-card">
+                <i class="fa fa-robot fa-4x" style="color:var(--secondary); margin-bottom:20px; background: -webkit-linear-gradient(45deg, var(--secondary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                <h3 style="font-weight: 700; margin-bottom: 10px;">Smart Support 24/7</h3>
+                <p style="color: var(--text-light); font-size: 14px;">Our AI-assisted human team is available anytime you need us.</p>
+            </div>
+            <div class="glass product-card">
+                <i class="fa fa-shield-halved fa-4x" style="color:var(--accent); margin-bottom:20px; background: -webkit-linear-gradient(45deg, var(--accent), var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                <h3 style="font-weight: 700; margin-bottom: 10px;">Quantum Secure</h3>
+                <p style="color: var(--text-light); font-size: 14px;">100% safe bank transfers and encrypted digital wallet payments.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="page-section">
+        <div class="glass" style="padding: 50px 30px; text-align: center; max-width: 800px; margin: auto;">
+            <div class="logo" style="font-size: 36px; margin-bottom: 20px;">Adnan <span>Future Build</span></div>
+            <p style="font-size: 16px; line-height: 1.8; color: var(--text-light);">
+                Welcome to <strong>Adnan Future Build</strong>. We are a next-generation platform designed between 2026 and 2028, bringing the future of e-commerce to your fingertips today. With cutting-edge Web 3.0 aesthetics, premium glassmorphism, and seamless performance, we provide top-tier products tailored for kids, youths, and adults alike.
+            </p>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="page-section">
+        <div class="glass" style="padding: 40px 30px; max-width: 600px; margin: auto;">
+            <h2 style="text-align: center; margin-bottom: 30px; font-weight: 800;">Get in Touch</h2>
+            <div class="form-group"><label>Your Name</label><input type="text" id="cName" placeholder="John Doe"></div>
+            <div class="form-group"><label>Email Address</label><input type="email" id="cEmail" placeholder="john@future.com"></div>
+            <div class="form-group"><label>Message</label><textarea id="cMsg" rows="5" placeholder="How can we help you?"></textarea></div>
+            <button class="btn btn-primary" onclick="sendMail()"><i class="fa fa-paper-plane"></i> Send Hologram (Email)</button>
+            <div style="display: flex; gap: 15px; margin-top: 20px;">
+                <a href="tel:+923194879958" class="btn" style="background:linear-gradient(135deg, #00c6ff, #0072ff); color:white;"><i class="fa fa-phone"></i> Direct Call</a>
+                <a href="https://t.me/yourusername" class="btn" style="background:linear-gradient(135deg, #0097e6, #00a8ff); color:white;"><i class="fab fa-telegram"></i> Telegram</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <div class="bottom-nav glass">
+        <a onclick="navigate('home')" class="active" id="bn-home"><i class="fa fa-house"></i><span>Home</span></a>
+        <a onclick="navigate('discount')" id="bn-discount"><i class="fa fa-fire"></i><span>Deals</span></a>
+        <a onclick="navigate('tracking')" id="bn-tracking"><i class="fa fa-location-crosshairs"></i><span>Track</span></a>
+        <a onclick="navigate('contact')" id="bn-contact"><i class="fa fa-envelope"></i><span>Contact</span></a>
+    </div>
+
+    <!-- Floating Buttons -->
+    <div class="floating-btns">
+        <div class="float-btn fb-help" onclick="document.getElementById('helpModal').classList.add('show')"><i class="fa fa-question"></i></div>
+        <a href="https://wa.me/923194879958" target="_blank" class="float-btn fb-wa"><i class="fab fa-whatsapp"></i></a>
+    </div>
+
+    <!-- Order Modal -->
+    <div class="modal-overlay" id="orderModal">
+        <div class="modal glass">
+            <span class="close-modal" onclick="closeOrderModal()">&times;</span>
+            <h2 style="margin-bottom: 20px; font-weight: 800;">Complete Checkout</h2>
+            <div class="bank-info" id="modalBankInfo">
+                <i class="fa fa-building-columns fa-2x" style="color:var(--primary)"></i>
+                <div>
+                    <strong style="display:block; margin-bottom:3px;">Secure Payment Account:</strong>
+                    <span style="font-size:16px; font-weight:bold;">03194879958 (Adnan Future Build)</span>
+                </div>
+            </div>
+            <input type="hidden" id="orderProdId">
+            <input type="hidden" id="orderProdTitle">
+            <input type="hidden" id="orderProdPrice">
+            
+            <div class="form-group"><label>Full Name</label><input type="text" id="oName" required></div>
+            <div class="form-group"><label>Phone (WhatsApp)</label><input type="number" id="oPhone" required></div>
+            <div class="form-group"><label>Delivery Address</label><textarea id="oAddress" rows="3" required></textarea></div>
+            <div class="form-group"><label>Quantity</label><input type="number" id="oQty" value="1" min="1" onchange="calcTotal()" style="font-weight:bold; font-size:18px;"></div>
+            <div class="form-group">
+                <label>Payment Receipt (Google Drive Link)</label>
+                <input type="text" id="oScreenshot" placeholder="Paste link here..." required>
+                <small style="color:var(--text-light); margin-top:5px; display:block;">Upload screenshot to G-Drive, set to "Anyone with link", and paste here.</small>
+            </div>
+            <div class="form-group"><label>Special Instructions</label><input type="text" id="oNotes" placeholder="Optional"></div>
+            
+            <div style="background: var(--input-bg); padding: 15px; border-radius: var(--radius-md); text-align: center; margin-bottom: 20px;">
+                <span style="color: var(--text-light); font-size: 14px;">Total Amount To Pay</span>
+                <h3 style="color: var(--primary); font-size: 28px; font-weight: 800;">Rs. <span id="oTotal">0</span></h3>
+            </div>
+            
+            <button class="btn btn-primary" onclick="submitOrder()"><i class="fa fa-check-circle"></i> Confirm Order</button>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div class="modal-overlay" id="helpModal">
+        <div class="modal glass">
+            <span class="close-modal" onclick="document.getElementById('helpModal').classList.remove('show')">&times;</span>
+            <h2 style="font-weight:800;"><i class="fa fa-lightbulb" style="color:#f1c40f"></i> How to Use</h2>
+            <ul style="margin-top:20px; padding-left:25px; line-height:2; font-size: 15px; color: var(--text);">
+                <li><strong>Explore:</strong> Browse modern products crafted for the future.</li>
+                <li><strong>Order:</strong> Click "Order Now", fill details, and pay securely to <strong style="color:var(--primary)">03194879958</strong>.</li>
+                <li><strong>Proof:</strong> Upload payment screenshot to Google Drive and paste URL.</li>
+                <li><strong>Track & PDF:</strong> Use your Tracking ID to monitor status and download your auto-generated PDF invoice.</li>
+                <li><strong>Support:</strong> Tap the pulsing WhatsApp button for instant help.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast"><i class="fa fa-info-circle"></i> <span>Message</span></div>
+
+    <script>
+        // ==========================================
+        // ONLINE / OFFLINE STATUS DETECTOR
+        // ==========================================
+        function updateNetworkStatus() {
+            const statusBanner = document.getElementById('network-status');
+            if (navigator.onLine) {
+                statusBanner.className = 'online show';
+                statusBanner.innerHTML = '<i class="fa fa-wifi"></i> Connection Restored - Back to the Future';
+                setTimeout(() => { statusBanner.classList.remove('show'); }, 3000);
+            } else {
+                statusBanner.className = 'offline show';
+                statusBanner.innerHTML = '<i class="fa fa-wifi-slash"></i> Offline - Check your neural link (Internet)';
+            }
+        }
+        window.addEventListener('online', updateNetworkStatus);
+        window.addEventListener('offline', updateNetworkStatus);
+
+        // ==========================================
+        // DARK / LIGHT THEME TOGGLE
+        // ==========================================
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            document.getElementById('themeToggle').className = isDark ? 'fa fa-sun theme-toggle' : 'fa fa-moon theme-toggle';
+        }
+
+        // ==========================================
+        // FIREBASE CONFIGURATION
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAWgm7x9qLnimSG4peNI0fib-PxafIEKVM",
+            authDomain: "code1-891d4.firebaseapp.com",
+            databaseURL: "https://code1-891d4-default-rtdb.firebaseio.com",
+            projectId: "code1-891d4",
+            storageBucket: "code1-891d4.firebasestorage.app",
+            messagingSenderId: "522993263877",
+            appId: "1:522993263877:web:d96a28f3b6a4129faec36c"
+        };
+        
+        // Initialize Firebase
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.database();
+        let productsData = [];
+
+        // ==========================================
+        // CORE FUNCTIONS & SPA ROUTING
+        // ==========================================
+        function navigate(pageId) {
+            document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-links a, .bottom-nav a').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update nav styles smoothly
+            try {
+                document.querySelector(`.nav-links a[onclick="navigate('${pageId}')"]`).classList.add('active');
+                document.getElementById(`bn-${pageId}`).classList.add('active');
+            } catch(e){}
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.getElementById('navLinks').classList.remove('active');
+        }
+
+        function showToast(msg, icon = 'fa-info-circle') {
+            const t = document.getElementById('toast');
+            t.innerHTML = `<i class="fa ${icon}"></i> <span>${msg}</span>`;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3500);
+        }
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        function initApp() {
+            // Apply Theme
+            if(localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+                document.getElementById('themeToggle').className = 'fa fa-sun theme-toggle';
+            }
+            // Check initial network status
+            if (!navigator.onLine) updateNetworkStatus();
+
+            // Track Visit
+            const trafficRef = db.ref('traffic/visits');
+            trafficRef.transaction(current => (current || 0) + 1);
+
+            // Fetch Banners
+            db.ref('banners').on('value', snap => {
+                const slider = document.getElementById('bannerSlider');
+                slider.innerHTML = '';
+                if(snap.exists()){
+                    let html = '';
+                    snap.forEach(child => {
+                        html += `<div class="banner-slide" style="background-image: url('${child.val().imageURL}');"></div>`;
+                    });
+                    slider.innerHTML = html;
+                    startSlider();
+                }
+            });
+
+            // Fetch Categories
+            db.ref('categories').on('value', snap => {
+                const catFilter = document.getElementById('categoryFilter');
+                catFilter.innerHTML = '<option value="All">All Categories</option>';
+                if(snap.exists()){
+                    snap.forEach(child => {
+                        catFilter.innerHTML += `<option value="${child.val().name}">${child.val().name}</option>`;
+                    });
+                }
+            });
+
+            // Fetch Products
+            db.ref('products').on('value', snap => {
+                productsData = [];
+                if(snap.exists()){
+                    snap.forEach(child => {
+                        productsData.push({ id: child.key, ...child.val() });
+                    });
+                }
+                renderProducts();
+            });
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            const dGrid = document.getElementById('discountGrid');
+            grid.innerHTML = ''; dGrid.innerHTML = '';
+
+            if(productsData.length === 0) {
+                grid.innerHTML = '<p style="text-align:center; grid-column: 1/-1;">No future products found.</p>';
+                return;
+            }
+
+            productsData.forEach((p, index) => {
+                // Staggered Animation Delay Calculation
+                const delay = index * 0.1; 
+                
+                let card = `
+                    <div class="glass product-card" data-category="${p.category}" data-title="${p.title.toLowerCase()}" style="animation: slideUpFade 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) ${delay}s both;">
+                        ${p.discountPrice ? `<div class="discount-badge">SALE</div>` : ''}
+                        <img src="${p.imageURL}" alt="${p.title}">
+                        <h3 class="product-title">${p.title}</h3>
+                        <p class="product-desc">${p.description}</p>
+                        <div class="price-box">
+                            ${p.discountPrice ? `<span class="old-price">Rs.${p.price}</span> <span class="new-price">Rs.${p.discountPrice}</span>` : `<span class="new-price">Rs.${p.price}</span>`}
+                        </div>
+                        <button class="btn btn-primary" onclick="openOrderModal('${p.id}')"><i class="fa fa-cart-shopping"></i> Order Now</button>
+                        <a href="https://wa.me/923194879958?text=Hello Adnan Future Build! I want to buy ${p.title}" target="_blank" class="btn btn-whatsapp"><i class="fab fa-whatsapp" style="font-size:18px;"></i> WhatsApp</a>
+                    </div>
+                `;
+                grid.innerHTML += card;
+                if(p.discountPrice) dGrid.innerHTML += card;
+            });
+        }
+
+        function filterProducts() {
+            const term = document.getElementById('searchInput').value.toLowerCase();
+            const cat = document.getElementById('categoryFilter').value;
+            const cards = document.querySelectorAll('#productGrid .product-card');
+
+            cards.forEach(card => {
+                const title = card.getAttribute('data-title');
+                const pCat = card.getAttribute('data-category');
+                const matchSearch = title.includes(term);
+                const matchCat = (cat === 'All' || pCat === cat);
+                card.style.display = (matchSearch && matchCat) ? 'block' : 'none';
+                
+                // Re-trigger animation on search
+                if(matchSearch && matchCat){
+                    card.style.animation = 'none';
+                    card.offsetHeight; /* trigger reflow */
+                    card.style.animation = 'slideUpFade 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
+                }
+            });
+        }
+
+        // ==========================================
+        // BANNER SLIDER LOGIC
+        // ==========================================
+        function startSlider() {
+            let slides = document.querySelectorAll('.banner-slide');
+            if(slides.length < 2) {
+                if(slides.length===1) slides[0].classList.add('active');
+                return;
+            }
+            let cur = 0;
+            slides[cur].classList.add('active');
+            setInterval(() => {
+                slides[cur].classList.remove('active');
+                cur = (cur + 1) % slides.length;
+                slides[cur].classList.add('active');
+            }, 4000); // 4 seconds for smoother reading
+        }
+
+        // ==========================================
+        // ORDER SYSTEM
+        // ==========================================
+        function openOrderModal(id) {
+            const p = productsData.find(x => x.id === id);
+            if(!p) return;
+            
+            document.getElementById('orderProdId').value = p.id;
+            document.getElementById('orderProdTitle').value = p.title;
+            const price = p.discountPrice ? p.discountPrice : p.price;
+            document.getElementById('orderProdPrice').value = price;
+            
+            document.getElementById('oTotal').innerText = price;
+            document.getElementById('oQty').value = 1;
+            
+            // Show modal with animation
+            document.getElementById('orderModal').classList.add('show');
+        }
+
+        function closeOrderModal() { document.getElementById('orderModal').classList.remove('show'); }
+        
+        function calcTotal() {
+            const qty = document.getElementById('oQty').value || 1;
+            const price = document.getElementById('orderProdPrice').value;
+            document.getElementById('oTotal').innerText = (qty * price).toLocaleString();
+        }
+
+        function submitOrder() {
+            const name = document.getElementById('oName').value;
+            const phone = document.getElementById('oPhone').value;
+            const address = document.getElementById('oAddress').value;
+            const link = document.getElementById('oScreenshot').value;
+            
+            if(!name || !phone || !address || !link) {
+                showToast("Please fill all required fields!", "fa-exclamation-triangle");
+                return;
+            }
+
+            const orderId = 'AFB-' + Math.floor(Math.random() * 9000000 + 1000000); // Prefix updated
+            const orderData = {
+                orderId: orderId,
+                productId: document.getElementById('orderProdId').value,
+                productTitle: document.getElementById('orderProdTitle').value,
+                customerName: name,
+                customerPhone: phone,
+                address: address,
+                quantity: document.getElementById('oQty').value,
+                totalAmount: document.getElementById('oTotal').innerText,
+                screenshotURL: link,
+                notes: document.getElementById('oNotes').value,
+                status: 'Pending Verification',
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            };
+
+            db.ref('orders/' + orderId).set(orderData).then(() => {
+                showToast(`Order Placed! ID: ${orderId}`, "fa-check-circle");
+                closeOrderModal();
+                alert(`🎉 Order Successful!\nYour Tracking ID is: ${orderId}\nPlease save it securely.`);
+                
+                // Clear Form
+                document.getElementById('oName').value = '';
+                document.getElementById('oPhone').value = '';
+                document.getElementById('oAddress').value = '';
+                document.getElementById('oScreenshot').value = '';
+                document.getElementById('oNotes').value = '';
+                
+            }).catch(e => showToast("Error: " + e.message, "fa-times-circle"));
+        }
+
+        // ==========================================
+        // ORDER TRACKING & PDF GENERATION
+        // ==========================================
+        function trackOrder() {
+            const id = document.getElementById('trackId').value.trim();
+            if(!id) {
+                showToast("Please enter an Order ID", "fa-exclamation-circle");
+                return;
+            }
+            
+            db.ref('orders/' + id).once('value').then(snap => {
+                const res = document.getElementById('trackingResult');
+                res.style.display = 'block';
+                if(snap.exists()){
+                    const data = snap.val();
+                    let color = data.status === 'Rejected' ? '#ef4444' : (data.status === 'Delivered' ? '#10b981' : 'var(--primary)');
+                    
+                    // The Div we will convert to PDF
+                    res.innerHTML = `
+                        <div id="invoice-pdf" class="timeline-item" style="border-left-color: ${color}">
+                            <div style="text-align: center; border-bottom: 2px dashed ${color}; padding-bottom: 15px; margin-bottom: 20px;">
+                                <h2 style="color:var(--text); font-weight:800; font-family:'Outfit', sans-serif;">Adnan Future Build</h2>
+                                <p style="font-size: 13px; color: var(--text-light);">Official Digital Receipt</p>
+                            </div>
+                            <h3 style="margin-bottom:10px;">Order ID: ${data.orderId}</h3>
+                            <p style="margin-bottom:5px; font-size:15px;"><strong>Customer:</strong> ${data.customerName || 'N/A'}</p>
+                            <p style="margin-bottom:5px; font-size:15px;"><strong>Product:</strong> ${data.productTitle} (Qty: ${data.quantity})</p>
+                            <p style="margin-bottom:5px; font-size:15px;"><strong>Amount:</strong> Rs. ${data.totalAmount}</p>
+                            <div style="background: rgba(129, 140, 248, 0.1); padding: 10px; border-radius: 8px; margin-top: 15px; display:inline-block;">
+                                <h4 style="color: ${color}; margin:0;">Status: ${data.status}</h4>
+                            </div>
+                            ${data.adminNotes ? `<p style="margin-top:15px; font-size:13px; padding:10px; border-left:3px solid var(--secondary); background:var(--bg-color-1); border-radius:4px;"><strong>Admin Note:</strong> ${data.adminNotes}</p>` : ''}
+                        </div>
+                    `;
+
+                    // Trigger PDF Generation Automatically
+                    generatePDF();
+                    
+                } else {
+                    res.innerHTML = `<div class="timeline-item" style="border-left-color: #ef4444"><h3 style="color:#ef4444;">Not Found</h3><p>No order found with this ID in our futuristic database.</p></div>`;
+                }
+            });
+        }
+
+        function generatePDF() {
+            showToast("Generating Smart PDF...", "fa-file-pdf");
+            const element = document.getElementById('invoice-pdf');
+            
+            const opt = {
+                margin:       0.5,
+                filename:     'Adnan_FutureBuild_Receipt.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, backgroundColor: document.body.classList.contains('dark-mode') ? '#0f172a' : '#ffffff' },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+
+            setTimeout(() => {
+                html2pdf().set(opt).from(element).save().then(() => {
+                    showToast("PDF Downloaded Successfully!", "fa-check-circle");
+                });
+            }, 800);
+        }
+
+        // ==========================================
+        // CONTACT FORM
+        // ==========================================
+        function sendMail() {
+            const n = document.getElementById('cName').value;
+            const e = document.getElementById('cEmail').value;
+            const m = document.getElementById('cMsg').value;
+            if(!n || !m) { showToast("Name and message required.", "fa-exclamation-triangle"); return; }
+            window.location.href = `mailto:admin@futurebuild.com?subject=Contact from ${n}&body=${m}%0A%0AFrom: ${n} (${e})`;
+        }
+
+        // Init App on load
+        window.onload = initApp;
+    </script>
+</body>
+</html>
